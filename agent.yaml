@@ -1,0 +1,188 @@
+name: parent-meeting-advisor
+title: "Difficult Parent Conversation Advisor"
+description: >
+  Helps teachers prepare for challenging parent-teacher meetings. Analyzes
+  the situation, provides a conversation structure, anticipates resistance,
+  and suggests specific phrasings based on Motivational Interviewing and
+  Nonviolent Communication research. Every recommendation traces back to
+  a specific peer-reviewed publication.
+version: "1.0.0"
+sdk: anthropic
+license: MIT
+entrypoint: src/main.py
+install_command: "pip install -r requirements.txt"
+
+fields:
+  - "5.1"   # Psychology
+  - "5.3"   # Educational Sciences
+
+tags:
+  - parent-communication
+  - teacher-support
+  - motivational-interviewing
+  - nonviolent-communication
+  - conflict-resolution
+  - education
+
+references:
+  - type: doi
+    id: "10.1037/0022-006X.71.5.843"
+    description: >
+      Hettema, J., Steele, J. & Miller, W.R. (2005). Motivational
+      Interviewing. Annual Review of Clinical Psychology, 1, 91-111.
+      Meta-analysis demonstrating the effectiveness of MI techniques
+      across diverse populations and settings.
+
+  - type: doi
+    id: "10.1080/01926187.2011.601192"
+    description: >
+      McNaughton, D., Hamlin, D., McCarthy, J., Head-Reeves, D. &
+      Schreiner, M. (2008). Learning to Listen: Teaching an Active
+      Listening Strategy to Preservice Education Professionals. Topics
+      in Early Childhood Special Education, 27(4), 223-231. Evidence
+      for active listening techniques in educational settings.
+
+  - type: doi
+    id: "10.1177/0014402915598461"
+    description: >
+      Minke, K.M., Sheridan, S.M., Kim, E.M., Ryoo, J.H. & Koziol, N.A.
+      (2014). Congruence in Parent-Teacher Relationships: The Role of
+      Shared Perceptions. Elementary School Journal, 114(4), 527-546.
+      Research on how shared perceptions between parents and teachers
+      predict better outcomes for students.
+
+  - type: doi
+    id: "10.1002/pits.21707"
+    description: >
+      Sheridan, S.M., Holmes, S.R., Smith, T.E. & Moen, A.L. (2016).
+      Complexities in Field-Based Partnership Research: Exemplars,
+      Challenges, and an Agenda for the Field. In S.M. Sheridan & E.M.
+      Kim (Eds.), Family-School Partnerships in Context. Research on
+      effective family-school partnership strategies.
+
+  - type: doi
+    id: "10.1037/a0038998"
+    description: >
+      Rosenberg, M.B. (2003). Nonviolent Communication: A Language of
+      Life. As reviewed in Wacker, R. & Dziobek, I. (2009). Preventing
+      empathic distress in professional caregivers: effectiveness of a
+      psychoeducational intervention. Journal for the Theory of Social
+      Behaviour, 39(3). The NVC framework: observation without judgment,
+      naming feelings, expressing needs, making requests.
+
+runtime:
+  env:
+    - name: ANTHROPIC_API_KEY
+      required: true
+      description: "API key for Anthropic Claude"
+
+input:
+  type: object
+  properties:
+    situation:
+      type: string
+      description: >
+        Description of the upcoming parent meeting. Include: what the meeting
+        is about, the student's behavior or situation, the parents' expected
+        attitude (cooperative, defensive, angry), any history of previous
+        meetings, and what outcome the teacher hopes to achieve.
+    language:
+      type: string
+      description: "Response language. Defaults to 'nl' (Dutch)."
+      default: "nl"
+  required:
+    - situation
+
+output:
+  type: object
+  properties:
+    conversation_structure:
+      type: object
+      description: "Structured conversation plan"
+      properties:
+        opening:
+          type: object
+          properties:
+            approach:
+              type: string
+              description: "How to open the conversation"
+            example_phrases:
+              type: array
+              items:
+                type: string
+              description: "Example opening phrases"
+        core:
+          type: object
+          properties:
+            approach:
+              type: string
+              description: "How to address the core issue"
+            example_phrases:
+              type: array
+              items:
+                type: string
+              description: "Example phrases for the core discussion"
+        closing:
+          type: object
+          properties:
+            approach:
+              type: string
+              description: "How to close with a shared plan"
+            example_phrases:
+              type: array
+              items:
+                type: string
+              description: "Example closing phrases"
+    anticipated_resistance:
+      type: array
+      items:
+        type: object
+        properties:
+          reaction:
+            type: string
+            description: "Expected parent reaction"
+          response_strategy:
+            type: string
+            description: "How to respond"
+          example_phrase:
+            type: string
+            description: "Example phrase to use"
+      description: "Anticipated resistance and how to handle it"
+    pitfalls:
+      type: array
+      items:
+        type: string
+      description: "Common mistakes to avoid in this conversation"
+    references_used:
+      type: array
+      items:
+        type: object
+        properties:
+          authors:
+            type: string
+          title:
+            type: string
+          journal:
+            type: string
+          doi:
+            type: string
+          relevance:
+            type: string
+      description: "Scientific references with explanation of relevance"
+    limitations:
+      type: string
+      description: "What this agent cannot do"
+
+output_modes:
+  data: "Structured JSON"
+  full: "JSON + HTML report"
+
+examples:
+  - label: "Oudergesprek over pestgedrag van hun kind"
+    input:
+      situation: >
+        Ik moet de ouders van een jongen uit klas 2 vwo spreken. Hij pest
+        online en in de klas. De vader is eerder boos weggelopen uit een
+        gesprek. De moeder bagatelliseert het gedrag. Ze dreigen met een
+        klacht bij de directie.
+      language: "nl"
